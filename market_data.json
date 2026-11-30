@@ -1,0 +1,25 @@
+{
+  "total_processed": 4,
+  "returned_count": 0,
+  "skipped_count": 4,
+  "skipped_errors": [
+    {
+      "symbol": 0.0,
+      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
+    },
+    {
+      "symbol": 0.0,
+      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
+    },
+    {
+      "symbol": 0.0,
+      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
+    },
+    {
+      "symbol": 0.0,
+      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
+    }
+  ],
+  "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
+  "items": []
+}
