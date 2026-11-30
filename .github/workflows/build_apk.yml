@@ -31,6 +31,14 @@ jobs:
           cp /tmp/app_backup/lib/main.dart lib/main.dart
           cp /tmp/app_backup/pubspec.yaml pubspec.yaml
 
+      - name: Ensure INTERNET permission in AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' "$MANIFEST"
+          fi
+          grep -n "INTERNET" "$MANIFEST" || true
+
       - name: Get dependencies
         run: flutter pub get
 
