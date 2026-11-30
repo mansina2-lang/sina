@@ -22,6 +22,15 @@ jobs:
           flutter-version: "3.24.0"
           channel: "stable"
 
+      - name: Backup app files & create Android project
+        run: |
+          mkdir -p /tmp/app_backup/lib
+          cp lib/main.dart /tmp/app_backup/lib/main.dart
+          cp pubspec.yaml /tmp/app_backup/pubspec.yaml
+          flutter create --platforms=android .
+          cp /tmp/app_backup/lib/main.dart lib/main.dart
+          cp /tmp/app_backup/pubspec.yaml pubspec.yaml
+
       - name: Get dependencies
         run: flutter pub get
 
