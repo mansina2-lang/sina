@@ -6,123 +6,147 @@
   "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
   "items": [
     {
-      "symbol": 0.0,
-      "name": 0.0,
-      "industry": 0.0,
+      "symbol": "فولاد",
+      "name": "مبارکه اصفهان",
+      "industry": "فلزات اساسی",
       "last_price": 24850.0,
-      "pct_change": 0.0,
-      "total_score": 57.1,
+      "pct_change": 3.11,
+      "total_score": 84.2,
       "scores": {
-        "technical": 77.0,
-        "tablo": 50.0,
-        "fundamental": 42.0,
-        "liquidity": 0.0
+        "technical": 84.0,
+        "tablo": 95.0,
+        "fundamental": 72.0,
+        "liquidity": 99.9
       },
-      "liquidity_label": "وضعیت غیرعادی (0.0)",
-      "low_liquidity_warning": true,
-      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "liquidity_label": "نقدشوندگی بالا",
+      "low_liquidity_warning": false,
+      "recommendation_title": "ورود پله‌ای با حد ضرر",
       "stop_loss": 23359.0,
       "notes": {
         "technical": [
           "قیمت بالای EMA20 و EMA50 قرار دارد.",
           "RSI متعادل (57.4) است.",
-          "MACD رو به مثبت شدن است."
+          "MACD مثبت و حجم 1.5 برابر میانگین ۳۰ روزه است."
         ],
-        "tablo": [],
+        "tablo": [
+          "سرانه خرید حقیقی قوی‌تر از سرانه فروش است.",
+          "ورود پول هوشمند مثبت است.",
+          "قدرت خریدار (1.56) مناسب است.",
+          "دارای صف خرید است."
+        ],
         "fundamental": [
-          "P/E نامشخص یا منفی است."
+          "P/E (6.4) هم‌سطح میانگین گروه (7.8) است.",
+          "رشد فروش ماهانه مثبت (+21.5%) است.",
+          "حاشیه سود خالص 24.2% است."
         ]
       },
-      "updated_at": 1796078869
+      "updated_at": 1796079022
     },
     {
-      "symbol": 0.0,
-      "name": 0.0,
-      "industry": 0.0,
+      "symbol": "فملی",
+      "name": "ملی صنایع مس ایران",
+      "industry": "فلزات اساسی",
       "last_price": 31400.0,
-      "pct_change": 0.0,
-      "total_score": 57.1,
+      "pct_change": 3.29,
+      "total_score": 84.2,
       "scores": {
-        "technical": 77.0,
-        "tablo": 50.0,
-        "fundamental": 42.0,
-        "liquidity": 0.0
+        "technical": 84.0,
+        "tablo": 95.0,
+        "fundamental": 72.0,
+        "liquidity": 100.0
       },
-      "liquidity_label": "وضعیت غیرعادی (0.0)",
-      "low_liquidity_warning": true,
-      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "liquidity_label": "نقدشوندگی بالا",
+      "low_liquidity_warning": false,
+      "recommendation_title": "ورود پله‌ای با حد ضرر",
       "stop_loss": 29516.0,
       "notes": {
         "technical": [
           "قیمت بالای EMA20 و EMA50 قرار دارد.",
           "RSI متعادل (61.0) است.",
-          "MACD رو به مثبت شدن است."
+          "MACD مثبت و حجم 1.5 برابر میانگین ۳۰ روزه است."
         ],
-        "tablo": [],
+        "tablo": [
+          "سرانه خرید حقیقی قوی‌تر از سرانه فروش است.",
+          "ورود پول هوشمند مثبت است.",
+          "قدرت خریدار (1.58) مناسب است.",
+          "دارای صف خرید است."
+        ],
         "fundamental": [
-          "P/E نامشخص یا منفی است."
+          "P/E (7.4) هم‌سطح میانگین گروه (7.8) است.",
+          "رشد فروش ماهانه مثبت (+24.0%) است.",
+          "حاشیه سود خالص 28.5% است."
         ]
       },
-      "updated_at": 1796078869
+      "updated_at": 1796079022
     },
     {
-      "symbol": 0.0,
-      "name": 0.0,
-      "industry": 0.0,
+      "symbol": "خودرو",
+      "name": "ایران خودرو",
+      "industry": "خودرو و ساخت قطعات",
       "last_price": 3620.0,
-      "pct_change": 0.0,
-      "total_score": 57.1,
+      "pct_change": 2.26,
+      "total_score": 69.3,
       "scores": {
-        "technical": 77.0,
-        "tablo": 50.0,
-        "fundamental": 42.0,
-        "liquidity": 0.0
+        "technical": 84.0,
+        "tablo": 72.0,
+        "fundamental": 49.0,
+        "liquidity": 97.9
       },
-      "liquidity_label": "وضعیت غیرعادی (0.0)",
-      "low_liquidity_warning": true,
-      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "liquidity_label": "نقدشوندگی بالا",
+      "low_liquidity_warning": false,
+      "recommendation_title": "نوسان‌گیری کوتاه‌مدت محتاطانه",
       "stop_loss": 3403.0,
       "notes": {
         "technical": [
           "قیمت بالای EMA20 و EMA50 قرار دارد.",
           "RSI متعادل (62.1) است.",
-          "MACD رو به مثبت شدن است."
+          "MACD مثبت و حجم 1.3 برابر میانگین ۳۰ روزه است."
         ],
-        "tablo": [],
+        "tablo": [
+          "سرانه خرید حقیقی کمی بالاتر از فروش است.",
+          "ورود پول هوشمند مثبت است."
+        ],
         "fundamental": [
-          "P/E نامشخص یا منفی است."
+          "P/E (19.5) بالاتر از میانگین گروه (14.2) است.",
+          "رشد فروش ماهانه مثبت (+9.2%) است."
         ]
       },
-      "updated_at": 1796078869
+      "updated_at": 1796079022
     },
     {
-      "symbol": 0.0,
-      "name": 0.0,
-      "industry": 0.0,
-      "last_price": 14100.0,
-      "pct_change": 0.0,
-      "total_score": 55.3,
+      "symbol": "شستا",
+      "name": "سرمایه‌گذاری تامین اجتماعی",
+      "industry": "چندرشته‌ای صنعتی",
+      "last_price": 14120.0,
+      "pct_change": -2.49,
+      "total_score": 40.5,
       "scores": {
-        "technical": 72.0,
-        "tablo": 50.0,
-        "fundamental": 42.0,
-        "liquidity": 0.0
+        "technical": 42.0,
+        "tablo": 12.0,
+        "fundamental": 72.0,
+        "liquidity": 92.7
       },
-      "liquidity_label": "وضعیت غیرعادی (0.0)",
-      "low_liquidity_warning": true,
-      "recommendation_title": "صبر و بررسی وضعیت نماد",
-      "stop_loss": 13254.0,
+      "liquidity_label": "نقدشوندگی بالا",
+      "low_liquidity_warning": false,
+      "recommendation_title": "صبر تا تایید روند و ورود پول",
+      "stop_loss": 13445.0,
       "notes": {
         "technical": [
-          "قیمت بالای EMA20 و EMA50 قرار دارد.",
+          "قیمت زیر EMA50 است.",
           "RSI متعادل (38.2) است."
         ],
-        "tablo": [],
+        "tablo": [
+          "سرانه فروش حقیقی بزرگ‌تر از سرانه خرید است.",
+          "خروج پول هوشمند دیده می‌شود.",
+          "قدرت خریدار (0.65) ضعیف است."
+        ],
         "fundamental": [
-          "P/E نامشخص یا منفی است."
+          "P/E (5.9) هم‌سطح میانگین گروه (7.4) است.",
+          "رشد فروش ماهانه مثبت (+14.0%) است.",
+          "حاشیه سود خالص 29.5% است."
         ]
       },
-      "updated_at": 1796078869
+      "updated_at": 1796079022
     }
   ]
 }
