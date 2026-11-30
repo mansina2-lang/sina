@@ -1,25 +1,128 @@
 {
   "total_processed": 4,
-  "returned_count": 0,
-  "skipped_count": 4,
-  "skipped_errors": [
-    {
-      "symbol": 0.0,
-      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
-    },
-    {
-      "symbol": 0.0,
-      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
-    },
-    {
-      "symbol": 0.0,
-      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
-    },
-    {
-      "symbol": 0.0,
-      "error": "evaluate_symbol() got an unexpected keyword argument 'weights'"
-    }
-  ],
+  "returned_count": 4,
+  "skipped_count": 0,
+  "skipped_errors": [],
   "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
-  "items": []
+  "items": [
+    {
+      "symbol": 0.0,
+      "name": 0.0,
+      "industry": 0.0,
+      "last_price": 24850.0,
+      "pct_change": 0.0,
+      "total_score": 57.1,
+      "scores": {
+        "technical": 77.0,
+        "tablo": 50.0,
+        "fundamental": 42.0,
+        "liquidity": 0.0
+      },
+      "liquidity_label": "وضعیت غیرعادی (0.0)",
+      "low_liquidity_warning": true,
+      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "stop_loss": 23359.0,
+      "notes": {
+        "technical": [
+          "قیمت بالای EMA20 و EMA50 قرار دارد.",
+          "RSI متعادل (57.4) است.",
+          "MACD رو به مثبت شدن است."
+        ],
+        "tablo": [],
+        "fundamental": [
+          "P/E نامشخص یا منفی است."
+        ]
+      },
+      "updated_at": 1796078382
+    },
+    {
+      "symbol": 0.0,
+      "name": 0.0,
+      "industry": 0.0,
+      "last_price": 31400.0,
+      "pct_change": 0.0,
+      "total_score": 57.1,
+      "scores": {
+        "technical": 77.0,
+        "tablo": 50.0,
+        "fundamental": 42.0,
+        "liquidity": 0.0
+      },
+      "liquidity_label": "وضعیت غیرعادی (0.0)",
+      "low_liquidity_warning": true,
+      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "stop_loss": 29516.0,
+      "notes": {
+        "technical": [
+          "قیمت بالای EMA20 و EMA50 قرار دارد.",
+          "RSI متعادل (61.0) است.",
+          "MACD رو به مثبت شدن است."
+        ],
+        "tablo": [],
+        "fundamental": [
+          "P/E نامشخص یا منفی است."
+        ]
+      },
+      "updated_at": 1796078382
+    },
+    {
+      "symbol": 0.0,
+      "name": 0.0,
+      "industry": 0.0,
+      "last_price": 3620.0,
+      "pct_change": 0.0,
+      "total_score": 57.1,
+      "scores": {
+        "technical": 77.0,
+        "tablo": 50.0,
+        "fundamental": 42.0,
+        "liquidity": 0.0
+      },
+      "liquidity_label": "وضعیت غیرعادی (0.0)",
+      "low_liquidity_warning": true,
+      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "stop_loss": 3403.0,
+      "notes": {
+        "technical": [
+          "قیمت بالای EMA20 و EMA50 قرار دارد.",
+          "RSI متعادل (62.1) است.",
+          "MACD رو به مثبت شدن است."
+        ],
+        "tablo": [],
+        "fundamental": [
+          "P/E نامشخص یا منفی است."
+        ]
+      },
+      "updated_at": 1796078382
+    },
+    {
+      "symbol": 0.0,
+      "name": 0.0,
+      "industry": 0.0,
+      "last_price": 14100.0,
+      "pct_change": 0.0,
+      "total_score": 55.3,
+      "scores": {
+        "technical": 72.0,
+        "tablo": 50.0,
+        "fundamental": 42.0,
+        "liquidity": 0.0
+      },
+      "liquidity_label": "وضعیت غیرعادی (0.0)",
+      "low_liquidity_warning": true,
+      "recommendation_title": "صبر و بررسی وضعیت نماد",
+      "stop_loss": 13254.0,
+      "notes": {
+        "technical": [
+          "قیمت بالای EMA20 و EMA50 قرار دارد.",
+          "RSI متعادل (38.2) است."
+        ],
+        "tablo": [],
+        "fundamental": [
+          "P/E نامشخص یا منفی است."
+        ]
+      },
+      "updated_at": 1796078382
+    }
+  ]
 }
