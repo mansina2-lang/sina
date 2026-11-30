@@ -1,5 +1,4 @@
 import os
-import time
 import requests
 import pandas as pd
 import pandas_ta as ta
@@ -7,13 +6,13 @@ import pandas_ta as ta
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHAT_ID = os.environ["CHAT_ID"]
 
-# لیست نمادهای نوبیتکس (تومانی: ...IRT)
-SYMBOLS = ["BTCIRT", "ETHIRT", "USDTIRT", "SOLIRT", "TONIRT"]
-
-# بازه زمانی: مثلاً ۳۰ روز اخیر (به ثانیه Unix)
-TO_TS = int(time.time())
-FROM_TS = TO_TS - (30 * 24 * 60 * 60)
-RESOLUTION = "60"  # کندل ۶۰ دقیقه‌ای (می‌توانید "1D" برای روزانه هم بگذارید)
+# نگاشت نماد به ID در CoinGecko
+COINS = {
+    "BTC": "bitcoin",
+    "ETH": "ethereum",
+    "SOL": "solana",
+    "TON": "the-open-network",
+}
 
 
 def send_telegram(text: str):
@@ -26,60 +25,42 @@ def send_telegram(text: str):
     resp.raise_for_status()
 
 
-def fetch_nobitex_history(symbol: str) -> pd.DataFrame | None:
-    url = "https://api.nobitex.ir/market/udf/history"
-    params = {
-        "symbol": symbol,
-        "resolution": RESOLUTION,
-        "from": FROM_TS,
-        "to": TO_TS,
-    }
+def fetch_history_usd(coin_id: str) -> pd.Series | None:
+    url = f"https://api.coingecko.com/api/v3/coins/{coin_id}/market_chart"
+    params = {"vs_currency": "usd", "days": "30"}
     headers = {"User-Agent": "Mozilla/5.0"}
     resp = requests.get(url, params=params, headers=headers, timeout=15)
     resp.raise_for_status()
     data = resp.json()
-
-    if data.get("s") != "ok" or not data.get("c"):
+    prices = data.get("prices", [])
+    if not prices:
         return None
-
-    df = pd.DataFrame({
-        "time": data["t"],
-        "open": data["o"],
-        "high": data["h"],
-        "low": data["l"],
-        "close": data["c"],
-        "volume": data.get("v", [0] * len(data["c"])),
-    })
-    return df
+    s = pd.Series([p[1] for p in prices], dtype="float64")
+    return s
 
 
 def run_analysis():
-    print("شروع تحلیل نوبیتکس...", flush=True)
-    lines = [f"📊 *گزارش تحلیل نوبیتکس (تایم‌فریم {RESOLUTION})*\n"]
+    print("شروع تحلیل رمزارزها...", flush=True)
+    lines = ["📊 *گزارش تحلیل رمزارزها (دلاری - ۳۰ روزه)*\n"]
 
-    for sym in SYMBOLS:
+    for sym, coin_id in COINS.items():
         print(f"در حال دریافت دیتای {sym}...", flush=True)
         try:
-            df = fetch_nobitex_history(sym)
-            if df is None or len(df) < 25:
+            closes = fetch_history_usd(coin_id)
+            if closes is None or len(closes) < 25:
                 lines.append(f"• *{sym}*: دیتای کافی یافت نشد")
                 continue
 
-            df["close"] = pd.to_numeric(df["close"], errors="coerce")
-            df = df.dropna(subset=["close"]).copy()
-
+            df = pd.DataFrame({"close": closes})
             df["RSI"] = ta.rsi(df["close"], length=14)
             df["EMA_20"] = ta.ema(df["close"], length=20)
 
-            last = df.iloc[-1]
-            prev = df.iloc[-2]
-
-            last_price = float(last["close"])
-            prev_price = float(prev["close"])
+            last_price = float(df["close"].iloc[-1])
+            prev_price = float(df["close"].iloc[-2])
             chg = ((last_price - prev_price) / prev_price) * 100 if prev_price else 0.0
 
-            rsi_val = float(last["RSI"]) if pd.notna(last["RSI"]) else 0.0
-            ema_val = float(last["EMA_20"]) if pd.notna(last["EMA_20"]) else last_price
+            rsi_val = float(df["RSI"].iloc[-1]) if pd.notna(df["RSI"].iloc[-1]) else 0.0
+            ema_val = float(df["EMA_20"].iloc[-1]) if pd.notna(df["EMA_20"].iloc[-1]) else last_price
 
             if rsi_val < 30:
                 tag = "🟢 اشباع فروش"
@@ -90,14 +71,15 @@ def run_analysis():
             else:
                 tag = "⚪ زیر EMA20"
 
+            price_fmt = f"{last_price:,.2f}" if last_price >= 1 else f"{last_price:.4f}"
             lines.append(
-                f"• *{sym}* | قیمت: `{int(last_price):,}` ({chg:+.1f}%) | RSI: `{rsi_val:.1f}` | {tag}"
+                f"• *{sym}* | `${price_fmt}` ({chg:+.1f}%) | RSI: `{rsi_val:.1f}` | {tag}"
             )
             print(f"تحلیل {sym} انجام شد.", flush=True)
 
         except Exception as e:
             print(f"خطا در {sym}: {e}", flush=True)
-            lines.append(f"• *{sym}*: خطا ({e})")
+            lines.append(f"• *{sym}*: خطا ({str(e)[:80]})")
 
     print("در حال ارسال به تلگرام...", flush=True)
     send_telegram("\n".join(lines))
