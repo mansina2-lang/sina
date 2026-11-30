@@ -274,4 +274,37 @@ def get_symbol(symbol: str) -> Dict[str, Any]:
         if x.symbol == symbol:
             return evaluate_symbol(x)
     raise HTTPException(status_code=404, detail="نماد یافت نشد")
+def evaluate_market_batch(
+    universe: List[SymbolInput],
+    weights: Optional[Dict[str, float]] = None,
+    exclude_low_liquidity: bool = False,
+    min_score: float = 0.0,
+) -> Dict[str, Any]:
+    evaluated: List[Dict[str, Any]] = []
+    skipped_errors: List[Dict[str, str]] = []
+
+    for item in universe:
+        try:
+            res = evaluate_symbol(item, weights=weights)
+            if exclude_low_liquidity and res["low_liquidity_warning"]:
+                continue
+            if res["total_score"] < min_score:
+                continue
+            evaluated.append(res)
+        except Exception as exc:
+            skipped_errors.append({
+                "symbol": getattr(item, "symbol", "UNKNOWN"),
+                "error": str(exc),
+            })
+
+    evaluated.sort(key=lambda x: x["total_score"], reverse=True)
+
+    return {
+        "total_processed": len(universe),
+        "returned_count": len(evaluated),
+        "skipped_count": len(skipped_errors),
+        "skipped_errors": skipped_errors,
+        "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
+        "items": evaluated,
+    }
 
