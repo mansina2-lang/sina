@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Python dependencies
+        run: pip install fastapi
+
       - name: Run build_market_json.py
         run: python build_market_json.py
 
