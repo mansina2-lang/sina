@@ -1,3 +1,4 @@
+import inspect
 import json
 import os
 from typing import Any, Dict, List
@@ -21,10 +22,6 @@ def _to_float(value: Any, default: float = 0.0) -> float:
 
 
 def fetch_raw_market_records() -> List[Dict[str, Any]]:
-    """
-    اگر متغیر محیطی MARKET_DATA_URL تنظیم شده باشد، دیتای واقعی بازار (JSON) را می‌گیرد.
-    در غیر این صورت از لیست گسترده‌تری از نمادها برای تولید market_data.json استفاده می‌کند.
-    """
     url = os.getenv("MARKET_DATA_URL", "").strip()
     if url:
         req = Request(
@@ -49,10 +46,17 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "name": "مبارکه اصفهان",
             "industry": "فلزات اساسی",
             "last_price": 24850,
+            "price": 24850,
             "sma_20": 23900,
+            "ma_20": 23900,
+            "ma20": 23900,
             "sma_50": 22750,
+            "ma_50": 22750,
+            "ma50": 22750,
             "rsi_14": 57.4,
+            "rsi": 57.4,
             "macd_hist": 140.0,
+            "macd": 140.0,
             "real_buy_value": 950_000_000_000,
             "real_sell_value": 420_000_000_000,
             "queue_buy_value": 310_000_000_000,
@@ -60,7 +64,9 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "trade_value": 1_850_000_000_000,
             "avg_trade_value_20d": 1_200_000_000_000,
             "pe": 6.8,
+            "p_e": 6.8,
             "ps": 1.6,
+            "p_s": 1.6,
             "roe": 34.0,
             "eps_growth": 28.0,
         },
@@ -69,10 +75,17 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "name": "ملی صنایع مس ایران",
             "industry": "فلزات اساسی",
             "last_price": 31400,
+            "price": 31400,
             "sma_20": 30200,
+            "ma_20": 30200,
+            "ma20": 30200,
             "sma_50": 28900,
+            "ma_50": 28900,
+            "ma50": 28900,
             "rsi_14": 61.0,
+            "rsi": 61.0,
             "macd_hist": 210.0,
+            "macd": 210.0,
             "real_buy_value": 1_120_000_000_000,
             "real_sell_value": 510_000_000_000,
             "queue_buy_value": 280_000_000_000,
@@ -80,7 +93,9 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "trade_value": 2_100_000_000_000,
             "avg_trade_value_20d": 1_450_000_000_000,
             "pe": 7.4,
+            "p_e": 7.4,
             "ps": 2.1,
+            "p_s": 2.1,
             "roe": 37.0,
             "eps_growth": 31.0,
         },
@@ -89,10 +104,17 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "name": "ایران خودرو",
             "industry": "خودرو و ساخت قطعات",
             "last_price": 3620,
+            "price": 3620,
             "sma_20": 3480,
+            "ma_20": 3480,
+            "ma20": 3480,
             "sma_50": 3390,
+            "ma_50": 3390,
+            "ma50": 3390,
             "rsi_14": 62.1,
+            "rsi": 62.1,
             "macd_hist": 22.0,
+            "macd": 22.0,
             "real_buy_value": 640_000_000_000,
             "real_sell_value": 390_000_000_000,
             "queue_buy_value": 140_000_000_000,
@@ -100,7 +122,9 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "trade_value": 1_420_000_000_000,
             "avg_trade_value_20d": 1_050_000_000_000,
             "pe": 14.5,
+            "p_e": 14.5,
             "ps": 0.9,
+            "p_s": 0.9,
             "roe": 16.0,
             "eps_growth": 12.0,
         },
@@ -109,10 +133,17 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "name": "سرمایه‌گذاری تامین اجتماعی",
             "industry": "چندرشته‌ای صنعتی",
             "last_price": 14100,
+            "price": 14100,
             "sma_20": 14450,
+            "ma_20": 14450,
+            "ma20": 14450,
             "sma_50": 14900,
+            "ma_50": 14900,
+            "ma50": 14900,
             "rsi_14": 38.2,
+            "rsi": 38.2,
             "macd_hist": -65.0,
+            "macd": -65.0,
             "real_buy_value": 260_000_000_000,
             "real_sell_value": 540_000_000_000,
             "queue_buy_value": 20_000_000_000,
@@ -120,121 +151,91 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "trade_value": 890_000_000_000,
             "avg_trade_value_20d": 950_000_000_000,
             "pe": 5.2,
+            "p_e": 5.2,
             "ps": 1.1,
+            "p_s": 1.1,
             "roe": 29.0,
             "eps_growth": 24.0,
-        },
-        {
-            "symbol": "شپنا",
-            "name": "پالایش نفت اصفهان",
-            "industry": "فراورده‌های نفتی",
-            "last_price": 5280,
-            "sma_20": 5120,
-            "sma_50": 4950,
-            "rsi_14": 58.6,
-            "macd_hist": 38.0,
-            "real_buy_value": 720_000_000_000,
-            "real_sell_value": 340_000_000_000,
-            "queue_buy_value": 190_000_000_000,
-            "queue_sell_value": 12_000_000_000,
-            "trade_value": 1_150_000_000_000,
-            "avg_trade_value_20d": 880_000_000_000,
-            "pe": 6.1,
-            "ps": 0.7,
-            "roe": 31.0,
-            "eps_growth": 22.0,
-        },
-        {
-            "symbol": "وتجارت",
-            "name": "بانک تجارت",
-            "industry": "بانک‌ها و موسسات اعتباری",
-            "last_price": 2410,
-            "sma_20": 2330,
-            "sma_50": 2210,
-            "rsi_14": 59.8,
-            "macd_hist": 18.0,
-            "real_buy_value": 580_000_000_000,
-            "real_sell_value": 270_000_000_000,
-            "queue_buy_value": 165_000_000_000,
-            "queue_sell_value": 8_000_000_000,
-            "trade_value": 980_000_000_000,
-            "avg_trade_value_20d": 740_000_000_000,
-            "pe": 5.8,
-            "ps": 1.3,
-            "roe": 26.0,
-            "eps_growth": 25.0,
-        },
-        {
-            "symbol": "خساپا",
-            "name": "سایپا",
-            "industry": "خودرو و ساخت قطعات",
-            "last_price": 2790,
-            "sma_20": 2860,
-            "sma_50": 2920,
-            "rsi_14": 43.5,
-            "macd_hist": -15.0,
-            "real_buy_value": 210_000_000_000,
-            "real_sell_value": 410_000_000_000,
-            "queue_buy_value": 15_000_000_000,
-            "queue_sell_value": 120_000_000_000,
-            "trade_value": 670_000_000_000,
-            "avg_trade_value_20d": 790_000_000_000,
-            "pe": 16.2,
-            "ps": 0.8,
-            "roe": 11.0,
-            "eps_growth": 6.0,
-        },
-        {
-            "symbol": "فارس",
-            "name": "صنایع پتروشیمی خلیج فارس",
-            "industry": "محصولات شیمیایی",
-            "last_price": 6890,
-            "sma_20": 6740,
-            "sma_50": 6520,
-            "rsi_14": 56.9,
-            "macd_hist": 52.0,
-            "real_buy_value": 810_000_000_000,
-            "real_sell_value": 430_000_000_000,
-            "queue_buy_value": 210_000_000_000,
-            "queue_sell_value": 18_000_000_000,
-            "trade_value": 1_310_000_000_000,
-            "avg_trade_value_20d": 990_000_000_000,
-            "pe": 6.5,
-            "ps": 1.8,
-            "roe": 32.0,
-            "eps_growth": 19.0,
         },
     ]
 
 
+ALIAS_MAP: Dict[str, List[str]] = {
+    "symbol": ["symbol", "ticker"],
+    "name": ["name", "title", "company_name"],
+    "industry": ["industry", "sector", "group_name"],
+    "last_price": ["last_price", "price", "close", "close_price"],
+    "sma_20": ["sma_20", "ma_20", "ma20", "sma20"],
+    "sma_50": ["sma_50", "ma_50", "ma50", "sma50"],
+    "rsi_14": ["rsi_14", "rsi", "rsi14"],
+    "macd_hist": ["macd_hist", "macd", "macd_histogram"],
+    "real_buy_value": ["real_buy_value", "buy_value_real", "individual_buy_value"],
+    "real_sell_value": ["real_sell_value", "sell_value_real", "individual_sell_value"],
+    "queue_buy_value": ["queue_buy_value", "buy_queue_value"],
+    "queue_sell_value": ["queue_sell_value", "sell_queue_value"],
+    "trade_value": ["trade_value", "value", "turnover"],
+    "avg_trade_value_20d": ["avg_trade_value_20d", "avg_value_20d", "avg_trade_value"],
+    "pe": ["pe", "p_e"],
+    "ps": ["ps", "p_s"],
+    "roe": ["roe"],
+    "eps_growth": ["eps_growth", "growth"],
+}
+
+
+def _pick_alias_value(row: Dict[str, Any], param_name: str) -> Any:
+    if param_name in row:
+        return row[param_name]
+    for group in ALIAS_MAP.values():
+        if param_name in group:
+            for candidate in group:
+                if candidate in row:
+                    return row[candidate]
+    return None
+
+
 def records_to_symbol_inputs(records: List[Dict[str, Any]]) -> List[SymbolInput]:
+    sig = inspect.signature(SymbolInput.__init__)
     inputs: List[SymbolInput] = []
+
     for row in records:
         symbol = str(row.get("symbol") or row.get("ticker") or "").strip()
         if not symbol:
             continue
-        inputs.append(
-            SymbolInput(
-                symbol=symbol,
-                name=str(row.get("name") or symbol).strip(),
-                industry=str(row.get("industry") or "سایر صنایع").strip(),
-                last_price=_to_float(row.get("last_price"), 0.0),
-                sma_20=_to_float(row.get("sma_20"), 0.0),
-                sma_50=_to_float(row.get("sma_50"), 0.0),
-                rsi_14=_to_float(row.get("rsi_14"), 50.0),
-                macd_hist=_to_float(row.get("macd_hist"), 0.0),
-                real_buy_value=_to_float(row.get("real_buy_value"), 0.0),
-                real_sell_value=_to_float(row.get("real_sell_value"), 0.0),
-                queue_buy_value=_to_float(row.get("queue_buy_value"), 0.0),
-                queue_sell_value=_to_float(row.get("queue_sell_value"), 0.0),
-                trade_value=_to_float(row.get("trade_value"), 0.0),
-                avg_trade_value_20d=_to_float(row.get("avg_trade_value_20d"), 0.0),
-                pe=_to_float(row.get("pe"), 10.0),
-                ps=_to_float(row.get("ps"), 2.0),
-                roe=_to_float(row.get("roe"), 15.0),
-                eps_growth=_to_float(row.get("eps_growth"), 10.0),
-            )
-        )
+
+        kwargs: Dict[str, Any] = {}
+        for name, param in sig.parameters.items():
+            if name == "self":
+                continue
+
+            raw_val = _pick_alias_value(row, name)
+            annotation = param.annotation
+
+            if raw_val is None:
+                if param.default is not inspect.Parameter.empty:
+                    kwargs[name] = param.default
+                elif annotation is str:
+                    kwargs[name] = symbol if name == "name" else "سایر صنایع"
+                elif annotation is int:
+                    kwargs[name] = 0
+                elif annotation is float:
+                    kwargs[name] = 50.0 if "rsi" in name else 0.0
+                elif annotation is bool:
+                    kwargs[name] = False
+                else:
+                    kwargs[name] = 0.0
+                continue
+
+            if annotation is str:
+                kwargs[name] = str(raw_val).strip()
+            elif annotation is int:
+                kwargs[name] = int(_to_float(raw_val, 0.0))
+            elif annotation is bool:
+                kwargs[name] = bool(raw_val)
+            else:
+                kwargs[name] = _to_float(raw_val, 0.0)
+
+        inputs.append(SymbolInput(**kwargs))
+
     return inputs
 
 
