@@ -1,5 +1,5 @@
-name: iran_bourse_full_analyzer
-description: اپلیکیشن جامع تحلیل تکنیکال، فاندامنتال و تابلوخوانی تمام نمادهای بورس ایران
+name: iran_bourse_analyzer
+description: Comprehensive Iranian stock market analyzer app.
 publish_to: "none"
 version: 1.0.0+1
 
@@ -10,6 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
