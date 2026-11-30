@@ -1,29 +1,10 @@
 import inspect
 import json
 import os
-from typing import Any, Callable, Dict, List
+from typing import Any, Dict, List
 from urllib.request import Request, urlopen
 
-import backend_api
 from backend_api import SymbolInput, export_market_batch_json
-
-
-def _patch_evaluate_symbol_weights() -> None:
-    fn: Callable[..., Any] | None = getattr(backend_api, "evaluate_symbol", None)
-    if not callable(fn):
-        return
-    sig = inspect.signature(fn)
-    accepts_var_kw = any(
-        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
-    )
-    if "weights" in sig.parameters or accepts_var_kw:
-        return
-
-    def _wrapped_evaluate_symbol(*args: Any, **kwargs: Any) -> Any:
-        kwargs.pop("weights", None)
-        return fn(*args, **kwargs)
-
-    setattr(backend_api, "evaluate_symbol", _wrapped_evaluate_symbol)
 
 
 def _to_float(value: Any, default: float = 0.0) -> float:
@@ -38,6 +19,41 @@ def _to_float(value: Any, default: float = 0.0) -> float:
         return float(cleaned)
     except ValueError:
         return default
+
+
+def _kind_from_annotation(annotation: Any, name: str) -> str:
+    if annotation is str or (isinstance(annotation, str) and annotation == "str"):
+        return "str"
+    if annotation is int or (isinstance(annotation, str) and annotation == "int"):
+        return "int"
+    if annotation is bool or (isinstance(annotation, str) and annotation == "bool"):
+        return "bool"
+    if annotation is float or (isinstance(annotation, str) and annotation == "float"):
+        return "float"
+
+    str_fields = {
+        "symbol",
+        "name",
+        "industry",
+        "market_segment",
+        "status",
+        "queue_type",
+    }
+    int_fields = {
+        "volume",
+        "avg_volume_30d",
+        "trades_count",
+    }
+    bool_fields = {
+        "codal_risk_flag",
+    }
+    if name in str_fields:
+        return "str"
+    if name in int_fields:
+        return "int"
+    if name in bool_fields:
+        return "bool"
+    return "float"
 
 
 def fetch_raw_market_records() -> List[Dict[str, Any]]:
@@ -64,117 +80,133 @@ def fetch_raw_market_records() -> List[Dict[str, Any]]:
             "symbol": "فولاد",
             "name": "مبارکه اصفهان",
             "industry": "فلزات اساسی",
+            "market_segment": "بورس",
+            "status": "مجاز",
             "last_price": 24850,
-            "price": 24850,
-            "sma_20": 23900,
-            "ma_20": 23900,
-            "ma20": 23900,
-            "sma_50": 22750,
-            "ma_50": 22750,
-            "ma50": 22750,
+            "close_price": 24720,
+            "prev_close_price": 24100,
+            "volume": 142_000_000,
+            "avg_volume_30d": 95_000_000,
+            "value_irr": 3_528_700_000_000,
+            "trades_count": 4820,
             "rsi_14": 57.4,
-            "rsi": 57.4,
-            "macd_hist": 140.0,
-            "macd": 140.0,
-            "real_buy_value": 950_000_000_000,
-            "real_sell_value": 420_000_000_000,
-            "queue_buy_value": 310_000_000_000,
-            "queue_sell_value": 15_000_000_000,
-            "trade_value": 1_850_000_000_000,
-            "avg_trade_value_20d": 1_200_000_000_000,
-            "pe": 6.8,
-            "p_e": 6.8,
-            "ps": 1.6,
-            "p_s": 1.6,
-            "roe": 34.0,
-            "eps_growth": 28.0,
+            "ema_20": 23950,
+            "ema_50": 22800,
+            "sma_200": 20900,
+            "macd_hist": 185.0,
+            "support_level": 23200,
+            "resistance_level": 25600,
+            "pe_ratio": 6.4,
+            "industry_avg_pe": 7.8,
+            "eps_ttm": 3880,
+            "monthly_sales_growth_pct": 21.5,
+            "net_margin_pct": 24.2,
+            "codal_risk_flag": False,
+            "buy_per_capita_irr": 485_000_000,
+            "sell_per_capita_irr": 310_000_000,
+            "buyer_power": 1.56,
+            "smart_money_flow_irr": 640_000_000_000,
+            "queue_type": "BUY_QUEUE",
+            "queue_value_irr": 190_000_000_000,
         },
         {
             "symbol": "فملی",
             "name": "ملی صنایع مس ایران",
             "industry": "فلزات اساسی",
+            "market_segment": "بورس",
+            "status": "مجاز",
             "last_price": 31400,
-            "price": 31400,
-            "sma_20": 30200,
-            "ma_20": 30200,
-            "ma20": 30200,
-            "sma_50": 28900,
-            "ma_50": 28900,
-            "ma50": 28900,
+            "close_price": 31150,
+            "prev_close_price": 30400,
+            "volume": 165_000_000,
+            "avg_volume_30d": 110_000_000,
+            "value_irr": 5_181_000_000_000,
+            "trades_count": 5410,
             "rsi_14": 61.0,
-            "rsi": 61.0,
+            "ema_20": 30200,
+            "ema_50": 28900,
+            "sma_200": 26500,
             "macd_hist": 210.0,
-            "macd": 210.0,
-            "real_buy_value": 1_120_000_000_000,
-            "real_sell_value": 510_000_000_000,
-            "queue_buy_value": 280_000_000_000,
-            "queue_sell_value": 10_000_000_000,
-            "trade_value": 2_100_000_000_000,
-            "avg_trade_value_20d": 1_450_000_000_000,
-            "pe": 7.4,
-            "p_e": 7.4,
-            "ps": 2.1,
-            "p_s": 2.1,
-            "roe": 37.0,
-            "eps_growth": 31.0,
+            "support_level": 29800,
+            "resistance_level": 32500,
+            "pe_ratio": 7.4,
+            "industry_avg_pe": 7.8,
+            "eps_ttm": 4240,
+            "monthly_sales_growth_pct": 24.0,
+            "net_margin_pct": 28.5,
+            "codal_risk_flag": False,
+            "buy_per_capita_irr": 520_000_000,
+            "sell_per_capita_irr": 330_000_000,
+            "buyer_power": 1.58,
+            "smart_money_flow_irr": 710_000_000_000,
+            "queue_type": "BUY_QUEUE",
+            "queue_value_irr": 240_000_000_000,
         },
         {
             "symbol": "خودرو",
             "name": "ایران خودرو",
             "industry": "خودرو و ساخت قطعات",
+            "market_segment": "بورس",
+            "status": "مجاز",
             "last_price": 3620,
-            "price": 3620,
-            "sma_20": 3480,
-            "ma_20": 3480,
-            "ma20": 3480,
-            "sma_50": 3390,
-            "ma_50": 3390,
-            "ma50": 3390,
+            "close_price": 3590,
+            "prev_close_price": 3540,
+            "volume": 310_000_000,
+            "avg_volume_30d": 240_000_000,
+            "value_irr": 1_122_200_000_000,
+            "trades_count": 6310,
             "rsi_14": 62.1,
-            "rsi": 62.1,
-            "macd_hist": 22.0,
-            "macd": 22.0,
-            "real_buy_value": 640_000_000_000,
-            "real_sell_value": 390_000_000_000,
-            "queue_buy_value": 140_000_000_000,
-            "queue_sell_value": 25_000_000_000,
-            "trade_value": 1_420_000_000_000,
-            "avg_trade_value_20d": 1_050_000_000_000,
-            "pe": 14.5,
-            "p_e": 14.5,
-            "ps": 0.9,
-            "p_s": 0.9,
-            "roe": 16.0,
-            "eps_growth": 12.0,
+            "ema_20": 3480,
+            "ema_50": 3310,
+            "sma_200": 3050,
+            "macd_hist": 42.0,
+            "support_level": 3380,
+            "resistance_level": 3780,
+            "pe_ratio": 19.5,
+            "industry_avg_pe": 14.2,
+            "eps_ttm": 185,
+            "monthly_sales_growth_pct": 9.2,
+            "net_margin_pct": 4.1,
+            "codal_risk_flag": False,
+            "buy_per_capita_irr": 390_000_000,
+            "sell_per_capita_irr": 295_000_000,
+            "buyer_power": 1.32,
+            "smart_money_flow_irr": 210_000_000_000,
+            "queue_type": "NONE",
+            "queue_value_irr": 0,
         },
         {
             "symbol": "شستا",
             "name": "سرمایه‌گذاری تامین اجتماعی",
             "industry": "چندرشته‌ای صنعتی",
-            "last_price": 14100,
-            "price": 14100,
-            "sma_20": 14450,
-            "ma_20": 14450,
-            "ma20": 14450,
-            "sma_50": 14900,
-            "ma_50": 14900,
-            "ma50": 14900,
+            "market_segment": "بورس",
+            "status": "مجاز",
+            "last_price": 14120,
+            "close_price": 14050,
+            "prev_close_price": 14480,
+            "volume": 88_000_000,
+            "avg_volume_30d": 115_000_000,
+            "value_irr": 1_242_560_000_000,
+            "trades_count": 2940,
             "rsi_14": 38.2,
-            "rsi": 38.2,
-            "macd_hist": -65.0,
-            "macd": -65.0,
-            "real_buy_value": 260_000_000_000,
-            "real_sell_value": 540_000_000_000,
-            "queue_buy_value": 20_000_000_000,
-            "queue_sell_value": 180_000_000_000,
-            "trade_value": 890_000_000_000,
-            "avg_trade_value_20d": 950_000_000_000,
-            "pe": 5.2,
-            "p_e": 5.2,
-            "ps": 1.1,
-            "p_s": 1.1,
-            "roe": 29.0,
-            "eps_growth": 24.0,
+            "ema_20": 14620,
+            "ema_50": 15100,
+            "sma_200": 14850,
+            "macd_hist": -95.0,
+            "support_level": 13650,
+            "resistance_level": 14900,
+            "pe_ratio": 5.9,
+            "industry_avg_pe": 7.4,
+            "eps_ttm": 2390,
+            "monthly_sales_growth_pct": 14.0,
+            "net_margin_pct": 29.5,
+            "codal_risk_flag": False,
+            "buy_per_capita_irr": 220_000_000,
+            "sell_per_capita_irr": 340_000_000,
+            "buyer_power": 0.65,
+            "smart_money_flow_irr": -380_000_000_000,
+            "queue_type": "NONE",
+            "queue_value_irr": 0,
         },
     ]
 
@@ -184,20 +216,16 @@ ALIAS_MAP: Dict[str, List[str]] = {
     "name": ["name", "title", "company_name"],
     "industry": ["industry", "sector", "group_name"],
     "last_price": ["last_price", "price", "close", "close_price"],
-    "sma_20": ["sma_20", "ma_20", "ma20", "sma20"],
-    "sma_50": ["sma_50", "ma_50", "ma50", "sma50"],
+    "close_price": ["close_price", "close", "last_price"],
+    "prev_close_price": ["prev_close_price", "yesterday_price", "prev_close"],
+    "ema_20": ["ema_20", "sma_20", "ma_20", "ma20"],
+    "ema_50": ["ema_50", "sma_50", "ma_50", "ma50"],
     "rsi_14": ["rsi_14", "rsi", "rsi14"],
     "macd_hist": ["macd_hist", "macd", "macd_histogram"],
-    "real_buy_value": ["real_buy_value", "buy_value_real", "individual_buy_value"],
-    "real_sell_value": ["real_sell_value", "sell_value_real", "individual_sell_value"],
-    "queue_buy_value": ["queue_buy_value", "buy_queue_value"],
-    "queue_sell_value": ["queue_sell_value", "sell_queue_value"],
-    "trade_value": ["trade_value", "value", "turnover"],
-    "avg_trade_value_20d": ["avg_trade_value_20d", "avg_value_20d", "avg_trade_value"],
-    "pe": ["pe", "p_e"],
-    "ps": ["ps", "p_s"],
-    "roe": ["roe"],
-    "eps_growth": ["eps_growth", "growth"],
+    "smart_money_flow_irr": ["smart_money_flow_irr", "net_money_flow", "real_buy_value"],
+    "value_irr": ["value_irr", "trade_value", "value"],
+    "pe_ratio": ["pe_ratio", "pe", "p_e"],
+    "monthly_sales_growth_pct": ["monthly_sales_growth_pct", "eps_growth", "growth"],
 }
 
 
@@ -226,29 +254,36 @@ def records_to_symbol_inputs(records: List[Dict[str, Any]]) -> List[SymbolInput]
             if name == "self":
                 continue
 
+            kind = _kind_from_annotation(param.annotation, name)
             raw_val = _pick_alias_value(row, name)
-            annotation = param.annotation
 
             if raw_val is None:
                 if param.default is not inspect.Parameter.empty:
                     kwargs[name] = param.default
-                elif annotation is str:
-                    kwargs[name] = symbol if name == "name" else "سایر صنایع"
-                elif annotation is int:
+                elif kind == "str":
+                    if name == "name":
+                        kwargs[name] = symbol
+                    elif name == "status":
+                        kwargs[name] = "مجاز"
+                    elif name == "market_segment":
+                        kwargs[name] = "بورس"
+                    elif name == "queue_type":
+                        kwargs[name] = "NONE"
+                    else:
+                        kwargs[name] = "سایر صنایع"
+                elif kind == "int":
                     kwargs[name] = 0
-                elif annotation is float:
-                    kwargs[name] = 50.0 if "rsi" in name else 0.0
-                elif annotation is bool:
+                elif kind == "bool":
                     kwargs[name] = False
                 else:
-                    kwargs[name] = 0.0
+                    kwargs[name] = 50.0 if "rsi" in name else 0.0
                 continue
 
-            if annotation is str:
+            if kind == "str":
                 kwargs[name] = str(raw_val).strip()
-            elif annotation is int:
+            elif kind == "int":
                 kwargs[name] = int(_to_float(raw_val, 0.0))
-            elif annotation is bool:
+            elif kind == "bool":
                 kwargs[name] = bool(raw_val)
             else:
                 kwargs[name] = _to_float(raw_val, 0.0)
@@ -259,11 +294,10 @@ def records_to_symbol_inputs(records: List[Dict[str, Any]]) -> List[SymbolInput]
 
 
 def main() -> None:
-    _patch_evaluate_symbol_weights()
     records = fetch_raw_market_records()
     universe = records_to_symbol_inputs(records)
     result = export_market_batch_json(universe=universe, output_path="market_data.json")
-    print(f"Exported {result.get('count', 0)} symbols to market_data.json")
+    print(f"Exported {result.get('returned_count', 0)} symbols to market_data.json")
 
 
 if __name__ == "__main__":
