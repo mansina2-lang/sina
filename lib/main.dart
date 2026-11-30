@@ -215,13 +215,6 @@ class _BourseDashboardPageState extends State<BourseDashboardPage> {
   }
 
   Future<void> _loadMarketData() async {
-    if (kMarketJsonUrl.contains('GITHUB_USER/REPO_NAME')) {
-      setState(() {
-        _statusNote = 'آدرس مخزن تنظیم نشده؛ نمایش داده داخلی';
-      });
-      return;
-    }
-
     setState(() {
       _isLoading = true;
     });
@@ -245,11 +238,15 @@ class _BourseDashboardPageState extends State<BourseDashboardPage> {
           }
         }
 
-        final parsed = rawList
-            .whereType>()
-            .map(SymbolCardData.fromJson)
-            .where((e) => e.symbol.isNotEmpty)
-            .toList();
+        final List<SymbolCardData> parsed = [];
+        for (final entry in rawList) {
+          if (entry is Map<String, dynamic>) {
+            final item = SymbolCardData.fromJson(entry);
+            if (item.symbol.isNotEmpty) {
+              parsed.add(item);
+            }
+          }
+        }
 
         if (parsed.isNotEmpty && mounted) {
           setState(() {
