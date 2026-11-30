@@ -307,4 +307,23 @@ def evaluate_market_batch(
         "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
         "items": evaluated,
     }
+import json
+
+
+def export_market_batch_json(
+    universe: List[SymbolInput],
+    output_path: str = "market_data.json",
+    weights: Optional[Dict[str, float]] = None,
+    exclude_low_liquidity: bool = False,
+    min_score: float = 0.0,
+) -> Dict[str, Any]:
+    batch = evaluate_market_batch(
+        universe=universe,
+        weights=weights,
+        exclude_low_liquidity=exclude_low_liquidity,
+        min_score=min_score,
+    )
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(batch, f, ensure_ascii=False, indent=2)
+    return batch
 
