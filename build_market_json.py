@@ -1,52 +1,10 @@
 import json
 import os
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 from urllib.request import Request, urlopen
 
-from backend_api import SymbolInput, export_market_batch_json
-
-STR_FIELDS = {
-    "symbol",
-    "name",
-    "industry",
-    "market_segment",
-    "status",
-    "queue_type",
-}
-
-INT_FIELDS = {
-    "volume",
-    "avg_volume_30d",
-    "trades_count",
-}
-
-BOOL_FIELDS = {
-    "codal_risk_flag",
-}
-
-FLOAT_FIELDS = {
-    "last_price",
-    "close_price",
-    "prev_close_price",
-    "value_irr",
-    "rsi_14",
-    "ema_20",
-    "ema_50",
-    "sma_200",
-    "macd_hist",
-    "support_level",
-    "resistance_level",
-    "pe_ratio",
-    "industry_avg_pe",
-    "eps_ttm",
-    "monthly_sales_growth_pct",
-    "net_margin_pct",
-    "buy_per_capita_irr",
-    "sell_per_capita_irr",
-    "buyer_power",
-    "smart_money_flow_irr",
-    "queue_value_irr",
-}
+from backend_api import SymbolInput, evaluate_symbol
 
 
 def _to_float(value: Any, default: float = 0.0) -> float:
@@ -255,20 +213,65 @@ def _build_one_symbol(row: Dict[str, Any]) -> SymbolInput:
     )
 
 
-def records_to_symbol_inputs(records: List[Dict[str, Any]]) -> List[SymbolInput]:
-    inputs: List[SymbolInput] = []
-    for row in records:
-        item = _build_one_symbol(row)
-        if item.symbol:
-            inputs.append(item)
-    return inputs
-
-
 def main() -> None:
     records = fetch_raw_market_records()
-    universe = records_to_symbol_inputs(records)
-    result = export_market_batch_json(universe=universe, output_path="market_data.json")
-    print(f"Exported {result.get('returned_count', 0)} symbols to market_data.json")
+    items: List[Dict[str, Any]] = []
+    skipped_errors: List[Dict[str, Any]] = []
+
+    for row in records:
+        sym = str(row.get("symbol") or "").strip()
+        name = str(row.get("name") or sym).strip()
+        industry = str(row.get("industry") or "سایر صنایع").strip()
+        try:
+            inp = _build_one_symbol(row)
+            res = evaluate_symbol(inp)
+            scores = res.get("scores") if isinstance(res.get("scores"), dict) else {}
+            smart_flow = _to_float(row.get("smart_money_flow_irr"), 0.0)
+            low_liq = bool(res.get("low_liquidity_warning", False))
+            liq_label = str(res.get("liquidity_label") or "نقدشوندگی مناسب")
+            if liq_label.startswith("(0.0)"):
+                liq_label = "نقدشوندگی مناسب"
+
+            items.append({
+                "symbol": sym,
+                "name": name,
+                "industry": industry,
+                "last_price": _to_float(row.get("last_price"), 0.0),
+                "total_score": _to_float(res.get("total_score"), 0.0),
+                "tech_score": _to_float(scores.get("technical"), 0.0),
+                "tablo_score": _to_float(scores.get("tablo"), 0.0),
+                "funda_score": _to_float(scores.get("fundamental"), 0.0),
+                "rsi": _to_float(row.get("rsi_14"), 50.0),
+                "smart_money_in": smart_flow > 0,
+                "low_liquidity": low_liq,
+                "liquidity_text": liq_label,
+                "action_title": str(res.get("recommendation_title") or "بررسی ورود با مدیریت ریسک"),
+                "entry_zone": f"{_to_float(row.get('support_level'), 0.0):,.0f} تا {_to_float(row.get('last_price'), 0.0):,.0f} ریال",
+                "stop_loss_text": f"{_to_float(res.get('stop_loss'), 0.0):,.0f} ریال",
+                "summary": " | ".join(
+                    (res.get("notes", {}).get("technical", [])[:1]
+                     + res.get("notes", {}).get("tablo", [])[:1]
+                     + res.get("notes", {}).get("fundamental", [])[:1])
+                ) or "تحلیل ترکیبی تکنیکال، تابلوخوانی و فاندامنتال انجام شده است.",
+            })
+        except Exception as exc:
+            skipped_errors.append({"symbol": sym or "unknown", "error": str(exc)})
+
+    items.sort(key=lambda x: x["total_score"], reverse=True)
+
+    payload = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "total_processed": len(records),
+        "returned_count": len(items),
+        "skipped_count": len(skipped_errors),
+        "skipped_errors": skipped_errors,
+        "disclaimer": "این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.",
+        "items": items,
+    }
+
+    with open("market_data.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"Exported {len(items)} symbols to market_data.json")
 
 
 if __name__ == "__main__":
