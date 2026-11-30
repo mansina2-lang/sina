@@ -1,4 +1,5 @@
 import os
+import signal
 import requests
 import finpy_tse as fpy
 import pandas_ta as ta
@@ -6,6 +7,12 @@ import pandas_ta as ta
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHAT_ID = os.environ["CHAT_ID"]
 SYMBOLS = ["فولاد", "خودرو", "شستا", "فملی", "وبملت"]
+
+class TimeoutError(Exception):
+    pass
+
+def _timeout_handler(signum, frame):
+    raise TimeoutError("اتصال به بورس بیش از حد طول کشید (Timeout)")
 
 def send_telegram(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
@@ -16,6 +23,8 @@ def run_analysis():
     lines = ["📊 *گزارش تحلیل بورس ایران*\n"]
     for sym in SYMBOLS:
         print(f"در حال دریافت دیتای {sym}...", flush=True)
+        signal.signal(signal.SIGALRM, _timeout_handler)
+        signal.alarm(10)
         try:
             df = fpy.Get_Price_History(
                 stock=sym,
@@ -26,6 +35,7 @@ def run_analysis():
                 show_weekday=False,
                 double_date=True,
             )
+            signal.alarm(0)
             print(f"دیتای {sym} دریافت شد.", flush=True)
 
             if df is None or df.empty:
@@ -52,6 +62,7 @@ def run_analysis():
                 f"• *{sym}* | قیمت: `{int(last['Adj Close']):,}` ({chg:+.1f}%) | RSI: `{last['RSI']:.1f}` | {tag}"
             )
         except Exception as e:
+            signal.alarm(0)
             print(f"خطا در {sym}: {e}", flush=True)
             lines.append(f"• *{sym}*: خطا ({e})")
 
