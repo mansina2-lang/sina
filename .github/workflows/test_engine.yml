@@ -22,4 +22,4 @@ jobs:
 
       - name: Run scoring & recommendation check
         run: |
-          python -c "import backend_api as b; [print(b.evaluate_symbol(x)['symbol'], '-> Score:', b.evaluate_symbol(x)['total_score'], '|', b.evaluate_symbol(x)['recommendation_title'], '| Liq:', b.evaluate_symbol(x)['liquidity_label']) for x in b.SAMPLE_UNIVERSE]"
+          python -c "import backend_api as b; out = b.evaluate_market_batch(b.SAMPLE_UNIVERSE); print('Count:', out['returned_count'], 'Skipped:', out['skipped_count']); [print(x['symbol'], x['total_score'], x['recommendation']['title']) for x in out['items']]"
