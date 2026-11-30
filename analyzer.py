@@ -9,21 +9,25 @@ SYMBOLS = ["فولاد", "خودرو", "شستا", "فملی", "وبملت"]
 
 def send_telegram(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    requests.post(url, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"}, timeout=20)
+    requests.post(url, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"}, timeout=15)
 
 def run_analysis():
+    print("شروع تحلیل...", flush=True)
     lines = ["📊 *گزارش تحلیل بورس ایران*\n"]
     for sym in SYMBOLS:
+        print(f"در حال دریافت دیتای {sym}...", flush=True)
         try:
             df = fpy.Get_Price_History(
                 stock=sym,
-                start_date="1402-01-01",
+                start_date="1404-01-01",
                 end_date="1405-12-29",
                 ignore_date=False,
                 adjust_price=True,
                 show_weekday=False,
                 double_date=True,
             )
+            print(f"دیتای {sym} دریافت شد.", flush=True)
+
             if df is None or df.empty:
                 lines.append(f"• *{sym}*: دیتایی یافت نشد")
                 continue
@@ -48,9 +52,12 @@ def run_analysis():
                 f"• *{sym}* | قیمت: `{int(last['Adj Close']):,}` ({chg:+.1f}%) | RSI: `{last['RSI']:.1f}` | {tag}"
             )
         except Exception as e:
+            print(f"خطا در {sym}: {e}", flush=True)
             lines.append(f"• *{sym}*: خطا ({e})")
 
+    print("در حال ارسال به تلگرام...", flush=True)
     send_telegram("\n".join(lines))
+    print("پایان کار.", flush=True)
 
 if __name__ == "__main__":
     run_analysis()
