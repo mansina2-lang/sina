@@ -1,4 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+const String kMarketJsonUrl =
+    'https://raw.githubusercontent.com/mansina2-lang/sina/main/market_data.json';
 
 void main() {
   runApp(const IranBourseApp());
@@ -59,9 +64,61 @@ class SymbolCardData {
     required this.stopLossText,
     required this.summary,
   });
+
+  static double _toDouble(dynamic v, [double fallback = 0.0]) {
+    if (v == null) return fallback;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString().replaceAll(',', '').trim()) ?? fallback;
+  }
+
+  factory SymbolCardData.fromJson(Map<String, dynamic> json) {
+    final symbol = (json['symbol'] ?? json['ticker'] ?? '').toString().trim();
+    final name = (json['name'] ?? symbol).toString().trim();
+    final industry = (json['industry'] ?? 'سایر صنایع').toString().trim();
+    final totalScore = _toDouble(json['total_score'] ?? json['score'], 0.0);
+    final techScore =
+        _toDouble(json['tech_score'] ?? json['technical_score'], 0.0);
+    final tabloScore =
+        _toDouble(json['tablo_score'] ?? json['orderbook_score'], 0.0);
+    final fundaScore =
+        _toDouble(json['funda_score'] ?? json['fundamental_score'], 0.0);
+    final rsi = _toDouble(json['rsi'] ?? json['rsi_14'], 50.0);
+    final lowLiquidity = json['low_liquidity'] == true;
+    final smartMoneyIn = json['smart_money_in'] == true ||
+        (json['net_money_flow'] is num && (json['net_money_flow'] as num) > 0);
+
+    return SymbolCardData(
+      symbol: symbol,
+      name: name,
+      industry: industry,
+      totalScore: totalScore,
+      techScore: techScore,
+      tabloScore: tabloScore,
+      fundaScore: fundaScore,
+      rsi: rsi,
+      smartMoneyIn: smartMoneyIn,
+      lowLiquidity: lowLiquidity,
+      liquidityText: (json['liquidity_text'] ??
+              (lowLiquidity ? 'نقدشوندگی پایین' : 'نقدشوندگی مناسب'))
+          .toString(),
+      actionTitle: (json['action_title'] ??
+              json['action'] ??
+              'بررسی ورود با مدیریت ریسک')
+          .toString(),
+      entryZone: (json['entry_zone'] ?? 'محدوده حمایتی نزدیک').toString(),
+      stopLossText: (json['stop_loss_text'] ??
+              json['stop_loss'] ??
+              'زیر حمایت معتبر')
+          .toString(),
+      summary: (json['summary'] ??
+              json['reason'] ??
+              'تحلیل ترکیبی تکنیکال، تابلوخوانی و فاندامنتال انجام شده است.')
+          .toString(),
+    );
+  }
 }
 
-const List<SymbolCardData> kMarketItems = [
+const List<SymbolCardData> kFallbackItems = [
   SymbolCardData(
     symbol: 'فولاد',
     name: 'مبارکه اصفهان',
@@ -144,12 +201,86 @@ class BourseDashboardPage extends StatefulWidget {
 }
 
 class _BourseDashboardPageState extends State<BourseDashboardPage> {
+  List<SymbolCardData> _items = List<SymbolCardData>.from(kFallbackItems);
+  bool _isLoading = false;
+  String _statusNote = 'داده داخلی آماده است';
   String _search = '';
   bool _onlySmartMoney = false;
   bool _hideLowLiquidity = true;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadMarketData();
+  }
+
+  Future<void> _loadMarketData() async {
+    if (kMarketJsonUrl.contains('GITHUB_USER/REPO_NAME')) {
+      setState(() {
+        _statusNote = 'آدرس مخزن تنظیم نشده؛ نمایش داده داخلی';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final uri = Uri.parse(
+        '$kMarketJsonUrl?t=${DateTime.now().millisecondsSinceEpoch}',
+      );
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 200) {
+        final decoded = json.decode(utf8.decode(response.bodyBytes));
+        List<dynamic> rawList = const [];
+        if (decoded is List) {
+          rawList = decoded;
+        } else if (decoded is Map<String, dynamic>) {
+          for (final key in ['items', 'results', 'symbols', 'data']) {
+            if (decoded[key] is List) {
+              rawList = decoded[key] as List<dynamic>;
+              break;
+            }
+          }
+        }
+
+        final parsed = rawList
+            .whereType>()
+            .map(SymbolCardData.fromJson)
+            .where((e) => e.symbol.isNotEmpty)
+            .toList();
+
+        if (parsed.isNotEmpty && mounted) {
+          setState(() {
+            _items = parsed;
+            _statusNote = 'بروزرسانی شد (${parsed.length} نماد)';
+          });
+          return;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _statusNote = 'خطا در دریافت فایل؛ نمایش داده داخلی';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _statusNote = 'عدم دسترسی به شبکه؛ نمایش داده داخلی';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   List<SymbolCardData> get _visibleItems {
-    return kMarketItems.where((item) {
+    return _items.where((item) {
       final q = _search.trim();
       final matchesText = q.isEmpty ||
           item.symbol.contains(q) ||
@@ -167,9 +298,38 @@ class _BourseDashboardPageState extends State<BourseDashboardPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تحلیلگر جامع بورس ایران (همه نمادها)'),
+        actions: [
+          IconButton(
+            onPressed: _isLoading ? null : _loadMarketData,
+            icon: _isLoading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh),
+            tooltip: 'بروزرسانی داده',
+          ),
+        ],
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _statusNote,
+                  style: const TextStyle(fontSize: 12, color: Colors.teal),
+                ),
+                Text(
+                  'تعداد نمایشی: ${list.length}',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
@@ -210,10 +370,11 @@ class _BourseDashboardPageState extends State<BourseDashboardPage> {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   child: ListTile(
                     title: Text(
-                        '${item.symbol} — ${item.name} (امتیاز ${item.totalScore})'),
+                      '${item.symbol} — ${item.name} (امتیاز ${item.totalScore.toStringAsFixed(1)})',
+                    ),
                     subtitle: Text(
                       'پیشنهاد: ${item.actionTitle}\n'
-                      'تکنیکال: ${item.techScore} | تابلو: ${item.tabloScore} | بنیاد: ${item.fundaScore} | RSI: ${item.rsi}',
+                      'تکنیکال: ${item.techScore.toStringAsFixed(1)} | تابلو: ${item.tabloScore.toStringAsFixed(1)} | بنیاد: ${item.fundaScore.toStringAsFixed(1)} | RSI: ${item.rsi.toStringAsFixed(1)}',
                     ),
                     isThreeLine: true,
                     trailing: const Icon(Icons.chevron_left),
@@ -239,11 +400,15 @@ class _BourseDashboardPageState extends State<BourseDashboardPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${item.symbol} (${item.industry})',
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                '${item.symbol} (${item.industry})',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
-              Text('پیشنهاد اقدام: ${item.actionTitle}',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'پیشنهاد اقدام: ${item.actionTitle}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               Text('محدوده پیشنهادی: ${item.entryZone}'),
               Text('حد ضرر پیشنهادی: ${item.stopLossText}'),
               Text('وضعیت نقدشوندگی: ${item.liquidityText}'),
