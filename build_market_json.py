@@ -1,10 +1,29 @@
 import inspect
 import json
 import os
-from typing import Any, Dict, List
+from typing import Any, Callable, Dict, List
 from urllib.request import Request, urlopen
 
+import backend_api
 from backend_api import SymbolInput, export_market_batch_json
+
+
+def _patch_evaluate_symbol_weights() -> None:
+    fn: Callable[..., Any] | None = getattr(backend_api, "evaluate_symbol", None)
+    if not callable(fn):
+        return
+    sig = inspect.signature(fn)
+    accepts_var_kw = any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+    if "weights" in sig.parameters or accepts_var_kw:
+        return
+
+    def _wrapped_evaluate_symbol(*args: Any, **kwargs: Any) -> Any:
+        kwargs.pop("weights", None)
+        return fn(*args, **kwargs)
+
+    setattr(backend_api, "evaluate_symbol", _wrapped_evaluate_symbol)
 
 
 def _to_float(value: Any, default: float = 0.0) -> float:
@@ -240,6 +259,7 @@ def records_to_symbol_inputs(records: List[Dict[str, Any]]) -> List[SymbolInput]
 
 
 def main() -> None:
+    _patch_evaluate_symbol_weights()
     records = fetch_raw_market_records()
     universe = records_to_symbol_inputs(records)
     result = export_market_batch_json(universe=universe, output_path="market_data.json")
