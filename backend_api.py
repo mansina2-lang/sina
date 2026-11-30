@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 import time
 from dataclasses import dataclass
@@ -7,7 +8,6 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
 
 
 @dataclass
@@ -183,89 +183,8 @@ def compute_tablo_score(s: SymbolInput) -> tuple[float, List[str]]:
 
     if s.queue_type == "BUY_QUEUE" and s.queue_value_irr > 0:
         score += 6.0
-        notes.append("دارای صف خرید است.")
-    elif s.queue_type == "SELL_QUEUE" and s.queue_value_irr > 0:
-        score -= 12.0
-        notes.append("در صف فروش قرار دارد.")
-
-    return round(clamp(score), 1), notes
-
-
-def compute_liquidity_score(s: SymbolInput) -> tuple[float, str, bool]:
-    value_toman = s.value_irr / 10.0
-    vol_ratio = (s.volume / s.avg_volume_30d) if s.avg_volume_30d > 0 else 0.0
-    val_pts = clamp((math.log10(max(value_toman, 1.0)) - 6.0) / 3.0 * 65.0, 0.0, 65.0)
-    trade_pts = clamp((s.trades_count / 1500.0) * 20.0, 0.0, 20.0)
-    vol_pts = clamp((vol_ratio / 1.5) * 15.0, 0.0, 15.0)
-    liq_score = round(clamp(val_pts + trade_pts + vol_pts), 1)
-    low_liq_warning = liq_score < 42.0 or s.status != "مجاز"
-
-    if s.status != "مجاز":
-        label = f"وضعیت غیرعادی ({s.status})"
-    elif liq_score >= 75:
-        label = "نقدشوندگی بالا"
-    elif liq_score >= 45:
-        label = "نقدشوندگی متوسط"
-    else:
-        label = "نقدشوندگی پایین / پرریسک"
-    return liq_score, label, low_liq_warning
-
-
-def evaluate_symbol(s: SymbolInput) -> Dict[str, Any]:
-    tech, tech_notes = compute_technical_score(s)
-    tablo, tablo_notes = compute_tablo_score(s)
-    funda, funda_notes = compute_fundamental_score(s)
-    liq_score, liq_label, low_liq_warning = compute_liquidity_score(s)
-
-    total = round(0.35 * tech + 0.35 * tablo + 0.30 * funda, 1)
-    pct_change = ((s.last_price - s.prev_close_price) / s.prev_close_price * 100.0) if s.prev_close_price > 0 else 0.0
-    stop_loss = round(max(s.support_level * 0.985, s.last_price * 0.94), 0)
-
-    if s.status != "مجاز":
-        rec_title = "صبر و بررسی وضعیت نماد"
-    elif total >= 74 and funda >= 55 and tablo >= 60:
-        rec_title = "ورود پله‌ای با حد ضرر"
-    elif total >= 60 and (tech >= 62 or tablo >= 65) and funda < 55:
-        rec_title = "نوسان‌گیری کوتاه‌مدت محتاطانه"
-    elif funda >= 65 and (tech < 55 or tablo < 50):
-        rec_title = "صبر تا تایید روند و ورود پول"
-    else:
-        rec_title = "احتیاط، مدیریت سود یا پرهیز از خرید"
-
-    return {
-        "symbol": s.symbol,
-        "name": s.name,
-        "industry": s.industry,
-        "last_price": s.last_price,
-        "pct_change": round(pct_change, 2),
-        "total_score": total,
-        "scores": {"technical": tech, "tablo": tablo, "fundamental": funda, "liquidity": liq_score},
-        "liquidity_label": liq_label,
-        "low_liquidity_warning": low_liq_warning,
-        "recommendation_title": rec_title,
-        "stop_loss": stop_loss,
-        "notes": {"technical": tech_notes, "tablo": tablo_notes, "fundamental": funda_notes},
-        "updated_at": int(time.time()),
-    }
-
-
-SAMPLE_UNIVERSE: List[SymbolInput] = [
-    SymbolInput("فولاد", "مبارکه اصفهان", "فلزات اساسی", "بورس", "مجاز", 24850, 24720, 24100, 142000000, 95000000, 3528700000000, 4820, 57.4, 23950, 22800, 20900, 185.0, 23200, 25600, 6.4, 7.8, 3880, 21.5, 24.2, False, 485000000, 310000000, 1.56, 640000000000, "BUY_QUEUE", 190000000000),
-    SymbolInput("خودرو", "ایران خودرو", "خودرو", "بورس", "مجاز", 3620, 3590, 3540, 310000000, 240000000, 1122200000000, 6310, 62.1, 3480, 3310, 3050, 42.0, 3380, 3780, 19.5, 14.2, 185, 9.2, 4.1, False, 390000000, 295000000, 1.32, 210000000000, "NONE", 0),
-    SymbolInput("شستا", "تامین اجتماعی", "چندرشته‌ای", "بورس", "مجاز", 14120, 14050, 14480, 88000000, 115000000, 1242560000000, 2940, 38.2, 14620, 15100, 14850, -95.0, 13650, 14900, 5.9, 7.4, 2390, 14.0, 29.5, False, 220000000, 340000000, 0.65, -380000000000, "NONE", 0),
-]
-
-app = FastAPI(title="Iran Bourse Analyzer API")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
-
-@app.get("/api/v1/symbols")
-def get_symbols(q: Optional[str] = Query(default=None)) -> Dict[str, Any]:
-    rows = [evaluate_symbol(x) for x in SAMPLE_UNIVERSE]
-    if q:
-        rows = [r for r in rows if q in r["symbol"] or q in r["name"]]
-    rows.sort(key=lambda x: x["total_score"], reverse=True)
-    return {"count": len(rows), "items": rows}
+        notes.append("
+tems": rows}
 
 
 @app.get("/api/v1/symbols/{symbol}")
