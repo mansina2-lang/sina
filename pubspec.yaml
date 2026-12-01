@@ -1,5 +1,5 @@
-dependencies: iran_bourse_analyzer
-description: Comprehensive Iranian stock market analyzer app.
+name: iran_bourse_analyzer
+description: Comprehensive Iranian stock market analyzer app
 publish_to: "none"
 version: 1.0.0+1
 
