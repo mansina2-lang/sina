@@ -151,7 +151,6 @@ class FundamentalAnalysis {
     );
   }
 }
-
 class StockItem {
   final String symbol;
   final String name;
@@ -255,7 +254,6 @@ class MarketPayload {
           .toString(),
       topPicks: rawTop.whereType>().map(StockItem.fromJson).toList(),
       items: rawItems.whereType>().map(StockItem.fromJson).toList(),
-
     );
   }
 }
