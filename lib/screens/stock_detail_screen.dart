@@ -73,7 +73,7 @@ class StockDetailScreen extends StatelessWidget {
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.65),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -175,7 +175,7 @@ class StockDetailScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
+        border: Border.all(color: Colors.grey.withOpacity(0.25)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
