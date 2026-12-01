@@ -1,4 +1,4 @@
-name: iran_bourse_analyzer
+dependencies: iran_bourse_analyzer
 description: Comprehensive Iranian stock market analyzer app.
 publish_to: "none"
 version: 1.0.0+1
@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.2
+  shared_preferences: ^2.3.3
+  intl: ^0.19.0
 
 dev_dependencies:
   flutter_test:
