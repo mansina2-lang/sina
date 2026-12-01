@@ -246,14 +246,22 @@ class MarketPayload {
   factory MarketPayload.fromJson(Map<String, dynamic> json) {
     final rawTop = (json['top_picks'] as List?) ?? const [];
     final rawItems = (json['items'] as List?) ?? const [];
+
+    List<StockItem> parseStocks(List<dynamic> source) {
+      return source
+          .where((e) => e is Map)
+          .map((e) => StockItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+    }
+
     return MarketPayload(
       updatedAt: (json['updated_at'] ?? '').toString(),
       returnedCount: (json['returned_count'] as num?)?.toInt() ?? rawItems.length,
       disclaimer: (json['disclaimer'] ??
               'این خروجی صرفاً ابزار کمکی تحلیل و مدیریت ریسک است و توصیه قطعی خرید یا فروش محسوب نمی‌شود.')
           .toString(),
-      topPicks: rawTop.whereType>().map(StockItem.fromJson).toList(),
-      items: rawItems.whereType>().map(StockItem.fromJson).toList(),
+      topPicks: parseStocks(rawTop),
+      items: parseStocks(rawItems),
     );
   }
 }
