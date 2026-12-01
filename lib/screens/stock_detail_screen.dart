@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/market_models.dart';
@@ -21,7 +22,7 @@ class StockDetailScreen extends StatelessWidget {
     final isPositive = item.priceChangePct >= 0;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ui.TextDirection.rtl,
       child: DefaultTabController(
         length: 3,
         child: Scaffold(
