@@ -255,6 +255,7 @@ class MarketPayload {
           .toString(),
       topPicks: rawTop.whereType>().map(StockItem.fromJson).toList(),
       items: rawItems.whereType>().map(StockItem.fromJson).toList(),
+
     );
   }
 }
