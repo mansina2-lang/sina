@@ -147,7 +147,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-
   Widget _buildBody() {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -187,7 +186,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         Container(
           width: double.infinity,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Text(
             p.disclaimer,
@@ -322,7 +321,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
     );
   }
-
   Widget _buildSmartMoneyTab(List<StockItem> all) {
     final list = all
         .where((s) => _matchesCommon(s) && (!_onlySmartMoneyIn || s.smartMoneyIn))
@@ -426,7 +424,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.blueGrey.withValues(alpha: 0.12),
+                                color: Colors.blueGrey.withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text('امتیاز ${s.totalScore.toStringAsFixed(1)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
@@ -481,7 +479,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(text, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
