@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +20,17 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
+
+      - name: Generate missing Android/Flutter scaffolding if needed
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android --org com.sina.bourse --project-name iran_bourse_analyzer .
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android
+            git commit -m "Add standard Android project files" || true
+            git push origin HEAD:main || true
+          fi
 
       - name: Install dependencies
         run: flutter pub get
