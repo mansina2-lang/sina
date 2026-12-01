@@ -24,6 +24,9 @@ jobs:
         run: pip install fastapi
 
       - name: Run build_market_json.py
+        env:
+          MARKET_DATA_URL: ${{ vars.MARKET_DATA_URL }}
+          MARKET_API_KEY: ${{ secrets.MARKET_API_KEY }}
         run: python build_market_json.py
 
       - name: Commit and push market_data.json
